@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      # Incluye los tests de los DAO contra Oracle en Docker (Testcontainers)
+      - name: Compilar y pasar los tests
+        run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TaskFlow.jar
+          path: target/TaskFlow.jar

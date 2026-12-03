@@ -61,7 +61,8 @@ CREATE TABLE proyectos (
     fecha_inicio DATE          DEFAULT SYSDATE NOT NULL,
     fecha_fin    DATE,
     id_equipo    NUMBER,
-    CONSTRAINT fk_proyecto_equipo FOREIGN KEY (id_equipo) REFERENCES equipos(id)
+    CONSTRAINT fk_proyecto_equipo FOREIGN KEY (id_equipo) REFERENCES equipos(id) ON DELETE SET NULL,
+    CONSTRAINT chk_estado_proyecto CHECK (estado IN ('Activo','Pausado','Finalizado'))
 );
 
 -- Tabla: TAREAS
@@ -75,8 +76,8 @@ CREATE TABLE tareas (
     fecha_limite DATE,
     id_proyecto  NUMBER        NOT NULL,
     id_usuario   NUMBER,
-    CONSTRAINT fk_tarea_proyecto FOREIGN KEY (id_proyecto) REFERENCES proyectos(id),
-    CONSTRAINT fk_tarea_usuario  FOREIGN KEY (id_usuario)  REFERENCES usuarios(id),
+    CONSTRAINT fk_tarea_proyecto FOREIGN KEY (id_proyecto) REFERENCES proyectos(id) ON DELETE CASCADE,
+    CONSTRAINT fk_tarea_usuario  FOREIGN KEY (id_usuario)  REFERENCES usuarios(id) ON DELETE SET NULL,
     CONSTRAINT chk_estado_tarea  CHECK (estado IN ('Pendiente','En Progreso','Completada')),
     CONSTRAINT chk_prioridad     CHECK (prioridad IN ('Baja','Media','Alta'))
 );
@@ -86,8 +87,8 @@ CREATE TABLE equipo_usuarios (
     id_equipo   NUMBER NOT NULL,
     id_usuario  NUMBER NOT NULL,
     CONSTRAINT pk_equipo_usuarios PRIMARY KEY (id_equipo, id_usuario),
-    CONSTRAINT fk_eu_equipo  FOREIGN KEY (id_equipo)  REFERENCES equipos(id),
-    CONSTRAINT fk_eu_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
+    CONSTRAINT fk_eu_equipo  FOREIGN KEY (id_equipo)  REFERENCES equipos(id) ON DELETE CASCADE,
+    CONSTRAINT fk_eu_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
 -- ============================================================
@@ -165,19 +166,26 @@ INSERT INTO proyectos (nombre, descripcion, estado, id_equipo)
 INSERT INTO proyectos (nombre, descripcion, estado, id_equipo)
     VALUES ('App Móvil v2.0',         'Nueva versión de la aplicación móvil', 'Pausado', 1);
 
--- Tareas
-INSERT INTO tareas (titulo, descripcion, estado, prioridad, id_proyecto, id_usuario)
-    VALUES ('Diseñar pantalla de login',     'Crear mockup y CSS',      'Completada', 'Alta',  1, 3);
-INSERT INTO tareas (titulo, descripcion, estado, prioridad, id_proyecto, id_usuario)
-    VALUES ('Implementar menú de navegación','Navbar responsive',       'En Progreso','Media', 1, 3);
-INSERT INTO tareas (titulo, descripcion, estado, prioridad, id_proyecto, id_usuario)
-    VALUES ('Endpoint POST /ventas',         'Crear endpoint REST',     'Pendiente',  'Alta',  2, 2);
-INSERT INTO tareas (titulo, descripcion, estado, prioridad, id_proyecto, id_usuario)
-    VALUES ('Conectar BD ventas',            'Integrar Oracle con JPA', 'Pendiente',  'Alta',  2, 2);
-INSERT INTO tareas (titulo, descripcion, estado, prioridad, id_proyecto, id_usuario)
-    VALUES ('Testing módulo login',          'Pruebas funcionales',     'Pendiente',  'Media', 1, 4);
-INSERT INTO tareas (titulo, descripcion, estado, prioridad, id_proyecto, id_usuario)
-    VALUES ('Wireframes app móvil',          'Diseño inicial pantallas','En Progreso','Baja',  3, 3);
+-- Tareas (las fechas límite son relativas a hoy para que siempre haya
+-- tareas vencidas y próximas en el panel de inicio)
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, id_proyecto, id_usuario)
+    VALUES ('Diseñar pantalla de login',      'Crear mockup y CSS',             'Completada', 'Alta',  TRUNC(SYSDATE) - 20, TRUNC(SYSDATE) - 6,  1, 3);
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, id_proyecto, id_usuario)
+    VALUES ('Implementar menú de navegación', 'Navbar responsive',              'En Progreso','Media', TRUNC(SYSDATE) - 8,  TRUNC(SYSDATE) + 2,  1, 3);
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, id_proyecto, id_usuario)
+    VALUES ('Endpoint POST /ventas',          'Crear endpoint REST',            'Pendiente',  'Alta',  TRUNC(SYSDATE) - 12, TRUNC(SYSDATE) - 3,  2, 2);
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, id_proyecto, id_usuario)
+    VALUES ('Conectar BD ventas',             'Integrar Oracle con JPA',        'En Progreso','Alta',  TRUNC(SYSDATE) - 6,  TRUNC(SYSDATE) + 5,  2, 2);
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, id_proyecto, id_usuario)
+    VALUES ('Testing módulo login',           'Pruebas funcionales',            'Pendiente',  'Media', TRUNC(SYSDATE) - 4,  TRUNC(SYSDATE) + 1,  1, 4);
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, id_proyecto, id_usuario)
+    VALUES ('Wireframes app móvil',           'Diseño inicial pantallas',       'En Progreso','Baja',  TRUNC(SYSDATE) - 15, TRUNC(SYSDATE) - 1,  3, 3);
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, id_proyecto, id_usuario)
+    VALUES ('Documentar la API',              'OpenAPI de los endpoints',       'Pendiente',  'Baja',  TRUNC(SYSDATE) - 2,  TRUNC(SYSDATE) + 14, 2, 5);
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, fecha_limite, id_proyecto, id_usuario)
+    VALUES ('Optimizar imágenes del portal',  'Formatos modernos y lazy load',  'Completada', 'Media', TRUNC(SYSDATE) - 10, TRUNC(SYSDATE) - 2,  1, 1);
+INSERT INTO tareas (titulo, descripcion, estado, prioridad, fecha_inicio, id_proyecto)
+    VALUES ('Revisar accesibilidad',          'Contraste y navegación por teclado','Pendiente','Media', TRUNC(SYSDATE) - 1, 1);
 
 COMMIT;
 

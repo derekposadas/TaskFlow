@@ -1,146 +1,152 @@
-# TaskFlow — Gestor de Tareas y Proyectos
+# TaskFlow — Gestor de tareas y proyectos
 
-Aplicación de escritorio para la gestión de proyectos, tareas y equipos de trabajo, desarrollada en **Java + Swing** con conexión a **Oracle Database** y arquitectura **MVC**.
+[![CI](https://github.com/derekposadas/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/derekposadas/TaskFlow/actions/workflows/ci.yml)
 
----
-
-## Tecnologías
+Aplicación de escritorio para gestionar proyectos, tareas y equipos de trabajo, hecha en **Java + Swing** con **Oracle Database** y arquitectura **MVC + DAO**.
 
 ![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk)
-![Oracle](https://img.shields.io/badge/Oracle_DB-XE-red?logo=oracle)
-![Swing](https://img.shields.io/badge/UI-Swing-blue)
-![Architecture](https://img.shields.io/badge/Arquitectura-MVC-green)
-![Pattern](https://img.shields.io/badge/Patrón-DAO_·_Singleton-purple)
+![Oracle](https://img.shields.io/badge/Oracle_DB-XE_·_Free-red?logo=oracle)
+![Swing](https://img.shields.io/badge/UI-Swing_+_FlatLaf-blue)
+![Maven](https://img.shields.io/badge/Build-Maven-c71a36?logo=apachemaven)
+![Tests](https://img.shields.io/badge/Tests-JUnit_5_·_Testcontainers-25a162)
 
----
-
-## Descripción
-
-TaskFlow es una herramienta de productividad pensada para equipos pequeños y medianos. Permite gestionar el ciclo de vida completo de un proyecto: desde la creación del equipo y los usuarios hasta el seguimiento individual de cada tarea.
-
-La aplicación no requiere ningún IDE para ejecutarse — arranca directamente desde un ejecutable `.exe` en Windows.
-
----
+![Panel de inicio](docs/capturas/inicio.png)
 
 ## Funcionalidades
 
-| Módulo | Operaciones |
+| Módulo | Qué permite |
 |---|---|
-| **Usuarios** | Crear, editar, eliminar, listar, buscar por nombre |
-| **Proyectos** | Crear, editar, eliminar, asignar equipo, filtrar por estado |
-| **Tareas** | Crear, editar, cambiar estado (Pendiente / En Progreso / Completada), asignar a usuario, filtrar y buscar |
+| **Inicio** | Tareas pendientes, en progreso y vencidas, proyectos activos, progreso global y las tareas que vencen en los próximos 7 días |
+| **Tareas** | Crear, editar, eliminar, cambiar de estado, asignar a un usuario, poner fecha límite, filtrar por estado y buscar. Las vencidas se marcan en rojo y la lista muestra primero lo urgente |
+| **Proyectos** | Crear, editar, eliminar (con sus tareas), asignar equipo y buscar |
 | **Equipos** | Crear, editar, eliminar, añadir y quitar miembros |
+| **Usuarios** | Crear, editar, eliminar y buscar por nombre o email |
 
----
-
-## Arquitectura
-
-El proyecto sigue el patrón **MVC** con una capa **DAO** para aislar completamente el acceso a datos:
-
-```
-Vista (Swing)        Controlador              DAO (SQL)
-─────────────        ───────────              ─────────
-UsuariosPanel   →   UsuarioController   →   UsuarioDAO
-ProyectosPanel  →   ProyectoController  →   ProyectoDAO  →  Oracle DB
-TareasPanel     →   TareaController     →   TareaDAO
-EquiposPanel    →   EquipoController    →   EquipoDAO
-```
-
-- **Modelo** (`model/`) — POJOs puros, sin lógica de negocio.
-- **Vista** (`view/`) — Paneles Swing. No accede a la base de datos directamente.
-- **Controlador** (`controller/`) — Recibe eventos de la vista, valida y delega al DAO.
-- **DAO** (`dao/`) — Único responsable de ejecutar sentencias SQL contra Oracle.
-- **DatabaseConnection** (`database/`) — Singleton JDBC que gestiona la conexión.
-
----
-
-## Estructura del proyecto
-
-```
-TaskFlow/
-├── src/
-│   ├── main/           → App.java (punto de entrada)
-│   ├── model/          → Usuario, Proyecto, Tarea, Equipo
-│   ├── view/           → Paneles y formularios Swing
-│   ├── controller/     → Lógica de negocio
-│   ├── dao/            → Consultas SQL (CRUD)
-│   ├── database/       → Conexión JDBC Singleton
-│   └── utils/          → Helpers de estilo y UI
-├── sql/
-│   └── taskflow_oracle.sql   → Script completo: tablas, secuencias, triggers y datos de ejemplo
-├── lib/                      → ojdbc8.jar (ver instalación)
-├── TaskFlow.exe              → Lanzador
-├── build.xml                 → Compilación con Apache Ant
-└── nbproject/                → Configuración NetBeans (opcional)
-```
-
----
-
-## Instalación y ejecución
-
-### Requisitos
-
-| Herramienta | Versión |
+| Tareas | Nueva tarea |
 |---|---|
-| Java JDK | 17 o superior — [adoptium.net](https://adoptium.net) |
-| Oracle Database | XE / 19c / 21c — [oracle.com](https://www.oracle.com/database/technologies/xe-downloads.html) |
+| ![Tareas](docs/capturas/tareas.png) | ![Nueva tarea](docs/capturas/nueva_tarea.png) |
 
----
+## Descargar y ejecutar
 
-### Paso 1 — Clonar el repositorio
+En [Releases](https://github.com/derekposadas/TaskFlow/releases/latest) hay dos opciones:
+
+- **TaskFlow-windows.zip**: descomprime y abre `TaskFlow.exe`. Lleva su propio Java, no hace falta instalar nada.
+- **TaskFlow.jar**: para cualquier sistema con Java 17 o superior (`java -jar TaskFlow.jar`).
+
+La aplicación necesita una base de datos Oracle (siguiente apartado). Si no puede conectarse, explica el motivo y permite reintentar.
+
+## Base de datos
+
+### Opción A: Docker (la más rápida)
 
 ```bash
-git clone https://github.com/derekposadas/TaskFlow.git
-cd TaskFlow
+docker compose up -d
 ```
 
----
+Arranca Oracle Database Free y carga las tablas y los datos de ejemplo (la primera vez tarda uno o dos minutos). Después copia la configuración de ejemplo, que ya apunta a esa base de datos:
 
-### Paso 2 — Configurar la base de datos
+```bash
+cp taskflow.properties.example taskflow.properties
+```
 
-Abre SQL Developer o SQL*Plus con un usuario administrador y ejecuta:
+### Opción B: Oracle XE instalado
+
+Con un usuario administrador, crea el usuario de la aplicación:
 
 ```sql
 CREATE USER TASKFLOW IDENTIFIED BY 1234;
-GRANT CONNECT, RESOURCE, DBA TO TASKFLOW;
+GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE TRIGGER TO TASKFLOW;
+ALTER USER TASKFLOW QUOTA UNLIMITED ON USERS;
 ```
 
-Luego conéctate como `TASKFLOW` y ejecuta el script completo:
+Conéctate como `TASKFLOW` y ejecuta el script ([`sql/taskflow_oracle.sql`](sql/taskflow_oracle.sql)) en SQL Developer (F5) o en SQL*Plus:
 
 ```bash
-# SQL*Plus
-sqlplus TASKFLOW/1234@localhost:1521/XE
-@sql/taskflow_oracle.sql
+sqlplus TASKFLOW/1234@localhost:1521/XEPDB1 @sql/taskflow_oracle.sql
 ```
 
-O en SQL Developer: abre `sql/taskflow_oracle.sql` y pulsa **F5**.
+### Configurar la conexión
 
-> El script crea todas las tablas, secuencias, triggers e inserta datos de ejemplo.
+TaskFlow busca los datos de conexión en este orden:
 
----
+1. Variables de entorno `TASKFLOW_DB_URL`, `TASKFLOW_DB_USER` y `TASKFLOW_DB_PASSWORD`.
+2. El archivo `taskflow.properties` de la carpeta desde la que se lanza o de `~/.taskflow/`.
+3. Si no hay nada, `jdbc:oracle:thin:@//localhost:1521/XEPDB1` con `TASKFLOW` / `1234`.
 
-### Paso 3 — Ejecutar
+```properties
+db.url=jdbc:oracle:thin:@//localhost:1521/XEPDB1
+db.user=TASKFLOW
+db.password=1234
+```
 
-Abrir el archivo `TaskFlow.exe`.
+`taskflow.properties` está en `.gitignore` para que las contraseñas no acaben en el repositorio.
 
----
+## Desarrollo
+
+Necesitas **JDK 17+** y **Maven** (o un IDE que abra proyectos Maven: IntelliJ, NetBeans, Eclipse o VS Code).
+
+| Comando | Qué hace |
+|---|---|
+| `mvn compile exec:java` | Arranca la aplicación (o ejecuta `App` desde el IDE) |
+| `mvn test` | Pasa los tests |
+| `mvn package` | Genera `target/TaskFlow.jar` con todas las dependencias |
+
+### Tests
+
+- **Unitarios**: reglas de los controladores (campos obligatorios, longitudes, emails, estados, fechas límite), formato de fechas, tareas vencidas y configuración. Usan DAO falsos, sin base de datos.
+- **Integración**: los DAO contra un **Oracle real** que [Testcontainers](https://testcontainers.com) arranca en Docker, con el mismo script SQL del proyecto. Comprueban las consultas, los borrados en transacción y los mensajes de error. Si Docker no está disponible, se saltan.
+
+GitHub Actions los ejecuta en cada push.
+
+## Arquitectura
+
+```
+Vista (Swing)       Controlador            DAO (JDBC)
+─────────────       ───────────            ──────────
+DashboardPanel  →  ResumenController  →  EstadisticasDAO
+UsuariosPanel   →  UsuarioController  →  UsuarioDAO
+ProyectosPanel  →  ProyectoController →  ProyectoDAO   →  Oracle
+TareasPanel     →  TareaController    →  TareaDAO
+EquiposPanel    →  EquipoController   →  EquipoDAO
+```
+
+- **Modelo** (`model/`): clases de datos (`Usuario`, `Proyecto`, `Tarea`, `Equipo`, `Resumen`).
+- **Vista** (`view/`): paneles y formularios Swing con [FlatLaf](https://www.formdev.com/flatlaf/). No acceden a la base de datos.
+- **Controlador** (`controller/`): valida los datos y aplica las reglas (por ejemplo, una tarea nueva no puede vencer en el pasado).
+- **DAO** (`dao/`): consultas SQL con `PreparedStatement`. `BaseDAO` reúne las consultas, las transacciones y la traducción de los errores de Oracle a mensajes claros (email repetido, registro relacionado, texto demasiado largo...).
+- **Conexión** (`database/`): Singleton JDBC configurable que se reconecta si la conexión se cae.
+
+Los errores llegan a la vista como `TaskFlowException` con un mensaje para el usuario, en lugar de quedarse en la consola.
+
+## Estructura
+
+```
+TaskFlow/
+├── src/main/java/com/derekposadas/taskflow/
+│   ├── App.java        Punto de entrada
+│   ├── model/  view/  controller/  dao/  database/  utils/
+├── src/test/java/      Tests unitarios y de integración
+├── sql/                Script de Oracle: tablas, secuencias, triggers y datos de ejemplo
+├── docker/             Carga del script al crear la base de datos en Docker
+├── docker-compose.yml  Oracle Database Free listo para usar
+├── taskflow.properties.example
+└── pom.xml
+```
 
 ## Problemas frecuentes
 
-**`ClassNotFoundException: oracle.jdbc.driver.OracleDriver`**
-El archivo `ojdbc8.jar` no está en `lib/`.
+**No se puede conectar con la base de datos.** El mensaje indica la URL y el usuario que se han usado. Comprueba que Oracle está arrancado (en Windows, el servicio `OracleServiceXE`; con Docker, `docker compose ps`) y que `taskflow.properties` tiene los datos correctos.
 
-**`ORA-01017: invalid username/password`**
-Usuario o contraseña incorrectos en `DatabaseConnection.java`.
+**`ORA-01017`**: usuario o contraseña incorrectos en `taskflow.properties`.
 
-**`ORA-12541: TNS no listener`**
-Oracle no está arrancado. En Windows, busca el servicio `OracleServiceXE` en el Administrador de servicios y arráncalo.
+**`ORA-12514` / `ORA-12505`**: el nombre del servicio de la URL no es correcto. En Oracle XE suele ser `XEPDB1`; con Docker, `FREEPDB1`.
 
-**Las tablas aparecen vacías**
-El script SQL no se ejecutó correctamente. Repite el Paso 3.
-
----
+**Las tablas aparecen vacías**: vuelve a ejecutar `sql/taskflow_oracle.sql`.
 
 ## Licencia
 
-Proyecto de uso libre para fines educativos y de portfolio. Puedes adaptarlo y extenderlo libremente.
+[MIT](LICENSE)
+
+## Autor
+
+**Derek Posadas Saucedo** · [Portfolio](https://derekposadas.github.io) · [GitHub](https://github.com/derekposadas)
