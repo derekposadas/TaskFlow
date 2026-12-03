@@ -1,28 +1,19 @@
-# ── Compilados Java ──────────────────────────────────────────
-build/
-dist/
-*.class
+# Maven
+target/
 
-# ── NetBeans ──────────────────────────────────────────────────
-nbproject/private/
-nbproject/build-impl.xml
-nbbuild/
-nbdist/
-.nb-gradle/
+# Configuración local (puede contener contraseñas)
+taskflow.properties
 
-# ── IDEs ──────────────────────────────────────────────────────
+# IDEs
 .idea/
 *.iml
-*.ipr
-*.iws
 .vscode/
-*.suo
-*.user
+nbproject/
+nbactions.xml
 
-# ── Sistema operativo ─────────────────────────────────────────
+# Sistema operativo
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# ── Logs ─────────────────────────────────────────────────────
 *.log

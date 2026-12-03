@@ -1,0 +1,26 @@
+# Base de datos Oracle lista para TaskFlow:
+#   docker compose up -d
+# La primera vez tarda uno o dos minutos. Después, conecta la aplicación con
+# los datos de taskflow.properties.example.
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_RANDOM_PASSWORD: "true"
+      APP_USER: TASKFLOW
+      APP_USER_PASSWORD: ${TASKFLOW_DB_PASSWORD:-taskflow}
+    volumes:
+      - ./sql/taskflow_oracle.sql:/opt/taskflow/taskflow_oracle.sql:ro
+      - ./docker/01-taskflow.sh:/container-entrypoint-initdb.d/01-taskflow.sh:ro
+      - datos:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  datos:

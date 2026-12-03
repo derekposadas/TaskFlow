@@ -1,0 +1,6 @@
+# Copia este archivo como taskflow.properties (en la carpeta desde la que
+# lanzas TaskFlow o en ~/.taskflow/) y ajusta los datos de tu base de datos.
+# Estos valores son los del docker-compose.yml del proyecto.
+db.url=jdbc:oracle:thin:@//localhost:1521/FREEPDB1
+db.user=TASKFLOW
+db.password=taskflow
